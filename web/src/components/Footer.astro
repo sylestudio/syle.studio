@@ -37,6 +37,19 @@ import TheDashMark from "../assets/brand/the-dash-studios-mark.svg";
         <span class="footer-affiliation__name">The Dash Studios</span>
       </span>
     </a>
+
+    <ul class="footer-dash-links" aria-label="Syle Studio en The Dash Studios">
+      <li>
+        <a class="footer-dash-link" href="https://thedashstudios.mx/proyectos/syle-studio/">
+          Caso de estudio: Syle Studio en The Dash Studios
+        </a>
+      </li>
+      <li>
+        <a class="footer-dash-link" href="https://thedashstudios.mx/servicios/fotografia/">
+          Fotografía para marcas y eventos en The Dash Studios
+        </a>
+      </li>
+    </ul>
   </div>
 </footer>
 
@@ -116,6 +129,11 @@ import TheDashMark from "../assets/brand/the-dash-studios-mark.svg";
   .foot-signature {
     max-width: var(--layout-max);
     margin: 1.25rem auto 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
   }
 
   .footer-affiliation {
@@ -161,10 +179,41 @@ import TheDashMark from "../assets/brand/the-dash-studios-mark.svg";
     outline-offset: 6px;
   }
 
+  .footer-dash-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-dash-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: rgba(22, 20, 15, 0.65);
+    font-size: var(--type-caption);
+    transition: color 0.25s var(--e);
+  }
+
+  .footer-dash-link:hover,
+  .footer-dash-link:focus-visible {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .footer-dash-link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
   @media (forced-colors: active) {
     .footer-affiliation :global(.footer-affiliation__mark),
     .footer-affiliation__label,
-    .footer-affiliation__name {
+    .footer-affiliation__name,
+    .footer-dash-link {
       color: LinkText;
     }
   }
