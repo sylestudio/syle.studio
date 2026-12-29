@@ -1,0 +1,512 @@
+---
+// Plantilla de Dango SIN la mamposteria de scroll horizontal: mismo recorrido
+// (hero a pantalla completa, cabecera, intro, textos y creditos) pero el hero
+// es el clip de la coleccion en vez de una foto fija.
+//
+// Las 13 fotos se reparten por orientacion: las verticales llenan los dipticos
+// y triples a 3:4, las horizontales van en bloques propios a 3:2 (`--h`) y la
+// mas abierta ocupa un bloque a sangre. Asi ninguna se recorta a la fuerza,
+// que era justo lo que resolvia la mamposteria que aqui no va.
+//
+// Los cuatro clips cortos van en parejas (`.clip-duo`) repartidas entre los
+// tramos de foto: cada uno arranca solo al entrar en pantalla, asi que la
+// pagina nunca carga mas de lo que se esta viendo.
+import ProyectoBase from "../../layouts/ProyectoBase.astro";
+import Clip from "../../components/Clip.astro";
+import StaticPicture from "../../components/StaticPicture.astro";
+---
+
+<ProyectoBase
+  title="Ten son para ti"
+  description="Ten son para ti, la nueva colección de Syle Studio."
+  image="/img/clips/ten-son.jpg"
+>
+  <!-- Hero: el clip de la coleccion, el mismo que anuncia la pieza en la home.
+       Arranca solo al entrar en pantalla (ver Clip.astro) y el script de abajo
+       lo pausa cuando el contenido ya lo tapa. -->
+  <div class="hero-fixed">
+    <Clip
+      src="/video/ten_son.mp4"
+      poster="/img/clips/ten-son.jpg"
+      label="Avance de Ten son para ti, la nueva colección de Syle Studio"
+      fill
+    />
+  </div>
+
+  <div class="page-wrap">
+    <main>
+
+      <div class="wrap" data-scroll-text>
+        <header class="pg-head">
+          <span class="lbl muted">SYLE · 009</span>
+          <h1 class="disp pg-title">Ten son para ti</h1>
+          <p class="pg-meta lbl muted">Colección - 2026</p>
+        </header>
+      </div>
+
+      <!-- ── Intro grid ──────────────────────────────────────── -->
+      <div class="wrap" data-scroll-text>
+        <div class="intro-grid">
+          <div class="intro-left">
+            <h2 class="disp intro-h">Ten son para ti</h2>
+            <!-- TODO: texto definitivo de la coleccion. -->
+            <p class="body-s">
+              Texto pendiente. Aquí va la presentación de la colección: de dónde
+              sale el nombre, qué piezas la forman y por qué existe. Dos o tres
+              párrafos cortos, el mismo tono que el resto de los proyectos.
+            </p>
+          </div>
+          <div class="intro-right">
+            <h2 class="disp intro-h">Syle Studio</h2>
+            <span class="lbl muted">2026</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Díptico vertical ──────────────────────────────── -->
+      <div class="diptych">
+        <StaticPicture src="/img/TenSon/para.jpg" alt="Ten son para ti, imagen 1" sizes="(min-width: 769px) 50vw, 100vw" />
+        <StaticPicture src="/img/TenSon/para_2.jpg" alt="Ten son para ti, imagen 2" sizes="(min-width: 769px) 50vw, 100vw" />
+      </div>
+
+      <!-- ── Texto de la derecha ───────────────────── -->
+      <div class="wrap" data-scroll-text>
+        <div class="text-r">
+          <h2 class="disp sub2-h">Estética del Proyecto</h2>
+          <!-- TODO: texto definitivo. -->
+          <p class="body-s">
+            Texto pendiente. Aquí va cómo se resolvió la imagen de la colección:
+            luz, color y las decisiones de edición que ordenan la serie.
+          </p>
+        </div>
+      </div>
+
+      <!-- ── Triple vertical ────────────────────────────────── -->
+      <div class="triple">
+        <StaticPicture src="/img/TenSon/para_3.jpg" alt="Ten son para ti, imagen 3" sizes="(min-width: 769px) 34vw, 100vw" />
+        <StaticPicture src="/img/TenSon/para_4.jpg" alt="Ten son para ti, imagen 4" sizes="(min-width: 769px) 34vw, 100vw" />
+        <StaticPicture src="/img/TenSon/para_5.jpg" alt="Ten son para ti, imagen 5" sizes="(min-width: 769px) 34vw, 100vw" />
+      </div>
+
+      <!-- ── Clips ──────────────────────────────────────────── -->
+      <div class="clip-duo">
+        <Clip src="/video/ten-son/son_3.mp4" poster="/img/TenSon/clips/son_3.jpg" label="Ten son para ti, clip 1" />
+        <Clip src="/video/ten-son/son_4.mp4" poster="/img/TenSon/clips/son_4.jpg" label="Ten son para ti, clip 2" />
+      </div>
+
+      <!-- ── Horizontal a sangre ────────────────────────────── -->
+      <div class="wide">
+        <StaticPicture src="/img/TenSon/son.jpg" alt="Ten son para ti, imagen 6" sizes="100vw" />
+      </div>
+
+      <!-- ── Texto centrado ─────────────────────────────────── -->
+      <div class="wrap" data-scroll-text>
+        <div class="text-c">
+          <h2 class="disp center-h">El Proceso</h2>
+          <!-- TODO: texto definitivo. -->
+          <p class="body-s">
+            Texto pendiente. Aquí va el proceso: del primer boceto a la pieza
+            terminada, y lo que se aprendió en el camino.
+          </p>
+        </div>
+      </div>
+
+      <!-- ── Díptico horizontal ─────────────────────────────── -->
+      <div class="diptych diptych--h">
+        <StaticPicture src="/img/TenSon/son_1.jpg" alt="Ten son para ti, imagen 7" sizes="(min-width: 769px) 50vw, 100vw" />
+        <StaticPicture src="/img/TenSon/son_2.jpg" alt="Ten son para ti, imagen 8" sizes="(min-width: 769px) 50vw, 100vw" />
+      </div>
+
+      <!-- ── Clips ──────────────────────────────────────────── -->
+      <div class="clip-duo">
+        <Clip src="/video/ten-son/son_5.mp4" poster="/img/TenSon/clips/son_5.jpg" label="Ten son para ti, clip 3" />
+        <Clip src="/video/ten-son/son_6.mp4" poster="/img/TenSon/clips/son_6.jpg" label="Ten son para ti, clip 4" />
+      </div>
+
+      <!-- ── Triple vertical ────────────────────────────────── -->
+      <div class="triple">
+        <StaticPicture src="/img/TenSon/para_6.jpg" alt="Ten son para ti, imagen 9" sizes="(min-width: 769px) 34vw, 100vw" />
+        <StaticPicture src="/img/TenSon/ten.jpg" alt="Ten son para ti, imagen 10" sizes="(min-width: 769px) 34vw, 100vw" />
+        <StaticPicture src="/img/TenSon/ten_2.jpg" alt="Ten son para ti, imagen 11" sizes="(min-width: 769px) 34vw, 100vw" />
+      </div>
+
+      <!-- ── Díptico horizontal ─────────────────────────────── -->
+      <div class="diptych diptych--h">
+        <StaticPicture src="/img/TenSon/son_3.jpg" alt="Ten son para ti, imagen 12" sizes="(min-width: 769px) 50vw, 100vw" />
+        <StaticPicture src="/img/TenSon/ten_1.jpg" alt="Ten son para ti, imagen 13" sizes="(min-width: 769px) 50vw, 100vw" />
+      </div>
+
+      <!-- ── Créditos ───────────────────────────────────────── -->
+      <div class="wrap" data-scroll-text>
+        <div class="credits">
+          <div class="credit-col">
+            <span class="lbl muted">Proyecto</span>
+            <span class="credit-val disp">Ten son para ti</span>
+          </div>
+          <!-- TODO: créditos reales (fotografía, diseño, colaboración). -->
+          <div class="credit-col">
+            <span class="lbl muted">Fotografía</span>
+            <span class="credit-val">Por definir</span>
+          </div>
+          <div class="credit-col">
+            <span class="lbl muted">Diseño</span>
+            <span class="credit-val">Por definir</span>
+          </div>
+          <div class="credit-col">
+            <span class="lbl muted">Estudio</span>
+            <a href="https://www.instagram.com/syle_studio/" class="ln credit-val">Syle Studio</a>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ── Lightbox ── -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada" aria-hidden="true">
+    <button class="lightbox-close" type="button" aria-label="Cerrar imagen ampliada">×</button>
+    <img alt="" />
+  </div>
+</ProyectoBase>
+
+<style>
+  .muted { color: rgba(22, 20, 15, 0.68); }
+
+  /* ── Shell ── */
+  .hero-fixed {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: var(--ink);
+  }
+  /* El hero es un clip, asi que el que tiene que llenar la pantalla es el
+     <video> (y su poster, que pinta mientras el clip no ha cargado). */
+  .hero-fixed :global(.clip),
+  .hero-fixed :global(video) {
+    width: 100%;
+    height: 100%;
+  }
+  .hero-fixed :global(video) {
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .page-wrap {
+    position: relative;
+    z-index: 1;
+    margin-top: 100vh;
+    background: var(--paper);
+  }
+
+  .wrap {
+    max-width: var(--shell-max);
+    margin: 0 auto;
+    padding-left: var(--page-gutter);
+    padding-right: var(--page-gutter);
+  }
+
+  /* ── Header ── */
+  .pg-head {
+    border-top: 1px solid rgba(22, 20, 15, 0.15);
+    padding-top: 10rem;
+    padding-bottom: 5rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .pg-title {
+    font-size: var(--type-page);
+    line-height: 0.88;
+  }
+
+  /* ── Intro grid ── */
+  .intro-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    padding-bottom: 5rem;
+  }
+  .intro-left {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .intro-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .intro-h {
+    font-size: var(--type-heading);
+  }
+
+  .body-s {
+    font-size: var(--type-body-sm);
+    line-height: 1.65;
+    color: rgba(22, 20, 15, 0.72);
+  }
+
+  /* ── Díptico ── */
+  .diptych {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    margin-top: 8rem;
+  }
+  .diptych--h {
+    margin-top: 3px;
+  }
+  .diptych :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ── Text right ── */
+  .text-r {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+    margin-left: auto;
+    max-width: 60%;
+  }
+  .sub2-h {
+    font-size: var(--type-heading);
+    margin-bottom: 1.5rem;
+  }
+  .text-r .body-s { max-width: 44ch; }
+
+  /* ── Texto centrado ── */
+  .text-c {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-top: 6rem;
+    padding-bottom: 6rem;
+  }
+  .center-h {
+    font-size: var(--type-heading);
+    margin-bottom: 1.5rem;
+  }
+  .text-c .body-s { max-width: 52ch; }
+
+  /* ── Triple ── */
+  .triple {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 3px;
+    align-items: start;
+  }
+  .triple :global(img) {
+    width: 100%;
+    display: block;
+    object-fit: cover;
+    aspect-ratio: 3 / 4;
+  }
+
+  /* ── Bloques horizontales ──
+     El 3:4 de los dipticos y triples esta pensado para las verticales; una
+     horizontal metida ahi perderia los lados. Estos bloques cambian solo la
+     proporcion del hueco (3:2) para que entre completa. */
+  .diptych--h :global(img),
+  .triple--h :global(img) {
+    aspect-ratio: 3 / 2;
+  }
+
+  /* Una sola horizontal de borde a borde, como respiro entre dos tramos de
+     verticales. Recortada a 2:1: el bloque es un panoramico, no la foto
+     entera — esa se ve completa al ampliarla. */
+  .wide {
+    margin-top: 8rem;
+  }
+  .wide :global(img) {
+    width: 100%;
+    display: block;
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+    cursor: zoom-in;
+    transition: filter 0.35s ease;
+  }
+  .wide :global(img:hover) {
+    filter: brightness(1.05);
+  }
+
+  /* ── Parejas de clips ──
+     Los clips traen su propio alto (Clip.astro escribe width/height, asi que
+     no hay salto de layout) y aqui solo se reparten en dos columnas con el
+     mismo filete de 3px que los dipticos. */
+  .clip-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    margin-top: 3px;
+  }
+
+  /* ── Créditos ── */
+  .credits {
+    border-top: 1px solid rgba(22, 20, 15, 0.15);
+    margin-top: 4rem;
+    padding-top: 3rem;
+    padding-bottom: 6rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3rem;
+    justify-content: space-between;
+  }
+  .credit-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .credit-val {
+    width: fit-content;
+    font-size: var(--type-body);
+  }
+  .credit-val.disp {
+    font-size: var(--type-title-sm);
+  }
+
+  /* ── Mobile ── */
+  @media (max-width: 768px) {
+    .intro-grid {
+      grid-template-columns: 1fr;
+    }
+    .intro-right {
+      align-items: flex-start;
+      flex-direction: row;
+      justify-content: space-between;
+    }
+    .diptych {
+      grid-template-columns: 1fr;
+    }
+    .text-r {
+      max-width: 100%;
+      align-items: flex-start;
+      text-align: left;
+    }
+    .triple,
+    .clip-duo {
+      grid-template-columns: 1fr;
+    }
+
+    /* Mostrar las fotos completas en móvil, sin recorte */
+    .diptych :global(img),
+    .triple :global(img),
+    .wide :global(img) {
+      width: 100%;
+      height: auto;
+      aspect-ratio: auto;
+      object-fit: contain;
+    }
+  }
+
+  /* ── Hover discreto + zoom al click ── */
+  .diptych :global(img),
+  .triple :global(img) {
+    cursor: zoom-in;
+    transition: filter 0.35s ease, transform 0.35s ease;
+  }
+  .diptych :global(img:hover),
+  .triple :global(img:hover) {
+    filter: brightness(1.05);
+    transform: scale(1.012);
+  }
+
+  /* ── Lightbox ── */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(1.5rem, 5vw, 4rem);
+    background: rgba(16, 14, 10, 0.82);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    cursor: zoom-out;
+  }
+  .lightbox.open {
+    opacity: 1;
+    visibility: visible;
+  }
+  .lightbox img {
+    max-width: min(90vw, 1100px);
+    max-height: 88vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    transform: scale(0.96);
+    transition: transform 0.3s ease;
+  }
+  .lightbox.open img { transform: scale(1); }
+</style>
+
+<script>
+  // El hero es `fixed`, asi que para el IntersectionObserver de Clip.astro no
+  // sale nunca de pantalla y el clip seguiria corriendo detras del papel toda
+  // la pagina. Se pausa en cuanto el contenido lo tapa y se reanuda al volver
+  // arriba. Con movimiento reducido no se toca: ahi el clip no arranca solo y
+  // lleva controles propios.
+  const heroClip = document.querySelector<HTMLVideoElement>(".hero-fixed video");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (heroClip && !reduce) {
+    let covered = false;
+    let queued = false;
+
+    const sync = () => {
+      queued = false;
+      const next = scrollY >= innerHeight;
+      if (next === covered) return;
+      covered = next;
+      if (covered) heroClip.pause();
+      else void heroClip.play().catch(() => {});
+    };
+
+    addEventListener("scroll", () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(sync);
+    }, { passive: true });
+    addEventListener("resize", sync);
+    sync();
+  }
+
+  // ── Lightbox ──
+  // Mismo contrato que el resto de los proyectos (ProyectoBase le añade
+  // teclado y foco).
+  const lightbox = document.getElementById("lightbox") as HTMLElement | null;
+  const lightImg = lightbox?.querySelector("img") as HTMLImageElement | null;
+  const zoomables = document.querySelectorAll<HTMLImageElement>(".diptych img, .triple img, .wide img");
+
+  function openLightbox(src: string, alt: string) {
+    if (!lightbox || !lightImg) return;
+    lightImg.src = src;
+    lightImg.alt = alt;
+    lightbox.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeLightbox() {
+    if (!lightbox || !lightImg) return;
+    lightbox.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  zoomables.forEach(img => {
+    img.addEventListener("click", () => openLightbox(img.src, img.alt));
+  });
+
+  lightbox?.addEventListener("click", closeLightbox);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeLightbox();
+  });
+</script>

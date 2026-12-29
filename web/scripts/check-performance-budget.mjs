@@ -5,13 +5,24 @@ import { fileURLToPath } from "node:url";
 const webRoot = fileURLToPath(new URL("..", import.meta.url));
 const distRoot = join(webRoot, "dist");
 const derivativeRoot = join(distRoot, "project-media");
+const clipRoot = join(derivativeRoot, "video");
 const maxDerivativeBytes = 1_500_000;
 const maxDerivativeBytesPerSource = 1.5 * 1024 * 1024;
+// Clips are budgeted apart from stills: a single looping variant may outweigh
+// any photograph, while the set stays small because inline clips are capped at
+// 20s and the pipeline emits two codecs by two widths per source.
+const maxClipBytes = 2_800_000;
+const maxClipBytesPerSource = 8 * 1024 * 1024;
 const manifest = JSON.parse(
   await readFile(join(webRoot, "src", "generated", "static-images.json"), "utf8"),
 );
+const clipManifest = JSON.parse(
+  await readFile(join(webRoot, "src", "generated", "static-videos.json"), "utf8"),
+);
 const sourceCount = Object.keys(manifest).length;
+const clipSourceCount = Object.keys(clipManifest).length;
 const maxDerivativeSetBytes = sourceCount * maxDerivativeBytesPerSource;
+const maxClipSetBytes = clipSourceCount * maxClipBytesPerSource;
 
 const walk = async (directory) => {
   const output = [];
@@ -23,7 +34,9 @@ const walk = async (directory) => {
   return output;
 };
 
-const derivatives = await walk(derivativeRoot);
+const allDerivatives = await walk(derivativeRoot);
+const derivatives = allDerivatives.filter((path) => !path.startsWith(clipRoot));
+const clipDerivatives = allDerivatives.filter((path) => path.startsWith(clipRoot));
 let derivativeBytes = 0;
 for (const path of derivatives) {
   const bytes = (await stat(path)).size;
@@ -36,6 +49,18 @@ if (derivativeBytes > maxDerivativeSetBytes) {
   throw new Error(
     `Derivative set exceeds ${maxDerivativeSetBytes} bytes: ${derivativeBytes}`,
   );
+}
+
+let clipBytes = 0;
+for (const path of clipDerivatives) {
+  const bytes = (await stat(path)).size;
+  clipBytes += bytes;
+  if (bytes > maxClipBytes) {
+    throw new Error(`Clip derivative exceeds ${maxClipBytes} bytes: ${path} (${bytes})`);
+  }
+}
+if (clipBytes > maxClipSetBytes) {
+  throw new Error(`Clip set exceeds ${maxClipSetBytes} bytes: ${clipBytes}`);
 }
 
 const legacyPhotoRoots = ["Dango", "DGX", "Insomnio", "Melted", "Obsesion", "Simbolo", "Slide", "Syle"];
@@ -53,7 +78,7 @@ for (const root of legacyPhotoRoots) {
 
 const pagePaths = [
   join(distRoot, "index.html"),
-  ...["catedral", "dango", "dgxarchive", "insomnio", "laobsesion", "melted", "rupture", "syle"].map((slug) =>
+  ...["catedral", "dango", "dgxarchive", "insomnio", "laobsesion", "melted", "rupture", "syle", "tensonparati"].map((slug) =>
     join(distRoot, "proyectos", slug, "index.html"),
   ),
 ];
@@ -81,5 +106,8 @@ console.log(
   `Performance budget passed: ${derivatives.length} derivatives, ` +
     `${(derivativeBytes / 1024 / 1024).toFixed(2)} MiB total, ` +
     `${sourceCount} sources, ` +
-    `${maxDerivativeBytes} bytes max each.`,
+    `${maxDerivativeBytes} bytes max each; ` +
+    `${clipDerivatives.length} clip derivatives, ` +
+    `${(clipBytes / 1024 / 1024).toFixed(2)} MiB total, ` +
+    `${clipSourceCount} clip sources.`,
 );

@@ -12,6 +12,7 @@ const projectRoutes = [
   "/proyectos/melted/",
   "/proyectos/rupture/",
   "/proyectos/syle/",
+  "/proyectos/tensonparati/",
 ];
 
 export const GET: APIRoute = async ({ site }) => {
