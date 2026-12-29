@@ -11,7 +11,6 @@ const variant = (
   mime: format === "webm" ? 'video/webm; codecs="av01.0.08M.08"' : 'video/mp4; codecs="avc1.640028"',
   width,
   height: Math.round(width * 0.5625),
-  bytes: width * 400,
   path,
 });
 

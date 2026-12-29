@@ -11,6 +11,10 @@
 //     manifest therefore stays byte-reproducible across ffmpeg versions, which
 //     CI asserts with `git diff --exit-code`. Immutability holds either way:
 //     any change to a source or to the recipe below mints a new URL.
+//     That reproducibility is why no entry records the encoded *size*: two
+//     ffmpeg builds given the same recipe agree on the filename but not on
+//     the byte count, so storing it would make the assert fail on any runner
+//     whose encoder differs from the author's.
 //   * Posters are ordinary committed stills handled by the image pipeline, not
 //     frames pulled out of the video here. The operator picks the frame, and
 //     poster bytes keep the deterministic ravif path.
@@ -210,11 +214,13 @@ const encode = async (source, destination, format, width, fps) => {
   }
 };
 
+// Presence is the completeness test, not size: `encode` renames a temp file
+// into place, so a derivative under its final name is always whole.
 const variantsOnDisk = async (outputRoot, entry) => {
   if (!entry.variants?.length) return false;
   for (const variant of entry.variants) {
     const stats = await stat(join(outputRoot, basename(variant.path))).catch(() => null);
-    if (!stats || stats.size !== variant.bytes) return false;
+    if (!stats?.size) return false;
   }
   return true;
 };
@@ -278,7 +284,6 @@ for (const source of sources) {
         mime: format.mime,
         width: derivative.width,
         height: derivative.height,
-        bytes: (await stat(destination)).size,
         path: `/project-media/video/${filename}`,
       });
     }

@@ -3,9 +3,12 @@
 // skip ffmpeg entirely (see `scripts/generate-video.mjs`).
 //
 // Unlike the image verifier, a derivative's name is a digest of its encoding
-// recipe rather than of its bytes, so this checks the recorded byte length
-// instead of re-hashing the output. The source digest is still verified
-// exactly: a touched clip cannot ship without a regenerated manifest.
+// recipe rather than of its bytes, so the output cannot be re-hashed against
+// its own name and this checks only that every claimed derivative is present
+// and non-empty. Recording a byte length to compare against would be stricter
+// but not portable: it varies with the ffmpeg build (see `generate-video.mjs`).
+// The source digest is still verified exactly: a touched clip cannot ship
+// without a regenerated manifest.
 
 import { createHash } from "node:crypto";
 import { readdir, readFile, stat } from "node:fs/promises";
@@ -71,12 +74,7 @@ for (const sourcePath of sourceFiles) {
     }
     const stats = await stat(join(outputRoot, filename)).catch(() => null);
     if (!stats) throw new Error(`Generated derivative is missing: ${variant.path}`);
-    if (stats.size !== variant.bytes) {
-      throw new Error(
-        `Generated derivative size mismatch: ${variant.path} ` +
-          `(${stats.size} on disk, ${variant.bytes} in manifest)`,
-      );
-    }
+    if (!stats.size) throw new Error(`Generated derivative is empty: ${variant.path}`);
   }
 }
 

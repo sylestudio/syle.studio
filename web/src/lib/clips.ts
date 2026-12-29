@@ -5,7 +5,6 @@ export interface ClipVariant {
   mime: string;
   width: number;
   height: number;
-  bytes: number;
   path: string;
 }
 
