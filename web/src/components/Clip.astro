@@ -1,0 +1,133 @@
+---
+// A short, silent, looping clip served from the immutable `/project-media/`
+// tree (see `scripts/generate-video.mjs`). Nothing loads until the clip scrolls
+// into view: until then the box holds a poster still and the ThumbHash the
+// image pipeline already produced for it.
+import clips from "../generated/static-videos.json";
+import images from "../generated/static-images.json";
+import { buildClipSources, clipGeometry } from "../lib/clips";
+import type { ClipEntry } from "../lib/clips";
+import { thumbDataUrl } from "../lib/images";
+
+interface ImageVariant {
+  format: "avif" | "jpeg";
+  width: number;
+  path: string;
+}
+
+interface Props {
+  /** Manifest key, i.e. the source path under `media-src/video`. */
+  src: string;
+  /** Manifest key of the committed poster still under `media-src/img`. */
+  poster: string;
+  /** Accessible name. Omit only when the clip is purely decorative. */
+  label?: string;
+  fill?: boolean;
+  class?: string;
+}
+
+const { src, poster, label, fill = false, class: clipClass } = Astro.props;
+
+const entry = (clips as Record<string, ClipEntry>)[src];
+if (!entry) {
+  throw new Error(`Clip is missing from the generated manifest: ${src}`);
+}
+const posterEntry = (
+  images as Record<string, { thumbhash: string; variants: ImageVariant[] }>
+)[poster];
+if (!posterEntry) {
+  throw new Error(`Clip poster is missing from the image manifest: ${poster}`);
+}
+
+const sources = buildClipSources(entry.variants);
+const { width, height } = clipGeometry(entry);
+
+// The poster is only ever a first paint, so take the AVIF nearest the clip's
+// own width rather than the largest derivative. A browser too old for AVIF
+// still sees the ThumbHash painted behind the element.
+const posterPath = posterEntry.variants
+  .filter((variant) => variant.format === "avif")
+  .sort((a, b) => Math.abs(a.width - width) - Math.abs(b.width - width))
+  .at(0)?.path;
+const placeholder = thumbDataUrl(posterEntry.thumbhash);
+---
+
+<div
+  class:list={["clip", { "is-fill": fill }]}
+  style={placeholder
+    ? `background-image:url(${placeholder});background-size:cover`
+    : undefined}
+>
+  <video
+    data-clip
+    class={clipClass}
+    {width}
+    {height}
+    poster={posterPath}
+    muted
+    loop
+    playsinline
+    preload="none"
+    aria-label={label}
+    aria-hidden={label ? undefined : "true"}
+  >
+    {sources.map((source) => (
+      <source src={source.src} type={source.type} media={source.media} />
+    ))}
+  </video>
+</div>
+
+<script>
+  // Clips are decorative motion: they start only once visible, and a visitor
+  // who asked for reduced motion gets the poster plus real controls instead.
+  const clips = document.querySelectorAll<HTMLVideoElement>("video[data-clip]");
+  if (clips.length > 0) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      for (const clip of clips) {
+        clip.controls = true;
+        clip.preload = "metadata";
+      }
+    } else if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const clip = entry.target as HTMLVideoElement;
+            if (entry.isIntersecting) {
+              clip.preload = "auto";
+              void clip.play().catch(() => {});
+            } else {
+              clip.pause();
+            }
+          }
+        },
+        { threshold: 0.25 },
+      );
+      for (const clip of clips) observer.observe(clip);
+    } else {
+      for (const clip of clips) void clip.play().catch(() => {});
+    }
+  }
+</script>
+
+<style>
+  .clip {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .clip > video {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .clip.is-fill,
+  .clip.is-fill > video {
+    height: 100%;
+  }
+
+  .clip.is-fill > video {
+    object-fit: cover;
+  }
+</style>
