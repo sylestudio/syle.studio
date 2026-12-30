@@ -86,7 +86,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: web/public/project-media
-          key: static-images-${{ runner.os }}-${{ hashFiles('web/src/generated/static-images.json') }}
+          key: static-media-${{ runner.os }}-${{ hashFiles('web/src/generated/static-images.json',
+            'web/src/generated/static-videos.json') }}
       - name: Reuse responsive images already deployed on VPS2
         if: steps.responsive-image-cache.outputs.cache-hit != 'true'
         run: |
@@ -116,15 +117,17 @@ jobs:
       - name: Production build and image budgets
         run: |
           set -euo pipefail
-          if pnpm --dir web images:check; then
-            echo "Responsive images are complete; skipping the Rust optimizer."
+          if pnpm --dir web images:check && pnpm --dir web video:check; then
+            echo "Responsive images and clips are complete; skipping the encoders."
             pnpm --dir web build:cached
           else
-            echo "Responsive images are incomplete; generating only missing derivatives."
+            echo "Generated media is incomplete; producing only the missing derivatives."
             pnpm --dir web build
           fi
       - name: Generated manifest is reproducible
-        run: git diff --exit-code -- web/src/generated/static-images.json
+        run: |
+          git diff --exit-code -- web/src/generated/static-images.json \
+            web/src/generated/static-videos.json
 
   admin-assets:
     runs-on: [self-hosted, Linux, X64, vps2]

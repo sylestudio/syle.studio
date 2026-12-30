@@ -1,9 +1,10 @@
 ---
 // Fixed nav that re-tones over dark sections (bitonal). The colour swap is a
 // zero-animation class toggle driven by IntersectionObserver — no scroll
-// handler, runs even with reduced motion. The liquid wordmark is the
-// authoritative vector and inherits the nav's `currentColor`, so it re-tones
-// with the same toggle — no CSS filter needed.
+// handler, runs even with reduced motion. Both brand vectors are inline and
+// inherit the nav's `currentColor`, so they re-tone with the same toggle — no
+// CSS filter, and no need for the flat white/black SVG files in `public/img`.
+import Mark from "./Mark.astro";
 import Wordmark from "./Wordmark.astro";
 
 interface Props {
@@ -14,13 +15,32 @@ const { initialDark = false } = Astro.props;
 
 <nav id="nav" class:list={{ "on-dark": initialDark }}>
   <div class="nav-row">
-    <a href="/" class="nav-mark-link" aria-label="syle.studio — inicio">
-      <Wordmark class="nav-mark" />
-    </a>
-    <div class="nav-links lbl">
+    <div class="nav-links nav-links--left lbl">
       <a href="/#proyectos">Proyectos</a>
       <a href="/blog/">Blog</a>
+    </div>
+
+    <!-- Las dos marcas viven en el DOM a la vez y se relevan ocultando una:
+         sin peticiones ni reflow de imagen en cada rotacion. -->
+    <a href="/" class="nav-mark-link" aria-label="syle.studio — inicio">
+      <span class="nav-mark-slot nav-mark-slot--word" data-nav-mark>
+        <Wordmark />
+      </span>
+      <span class="nav-mark-slot nav-mark-slot--sym" data-nav-mark hidden>
+        <Mark />
+      </span>
+    </a>
+
+    <div class="nav-links nav-links--right lbl">
       <a href="/#contacto" class="ln">Contacto</a>
+      <!-- El nombre accesible lo fija el `aria-label`, asi que la etiqueta
+           visible puede abreviarse sin que cambie lo que anuncia un lector. -->
+      <a
+        href="https://www.instagram.com/syle_studio/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Instagram"
+      ><span class="nav-ig-long">Instagram</span><span class="nav-ig-short">IG</span></a>
     </div>
   </div>
 </nav>
@@ -31,6 +51,13 @@ const { initialDark = false } = Astro.props;
     inset: 0 0 auto 0;
     z-index: 50;
     color: var(--ink);
+    /* Un solo token para el alto de la marca: la fuente se escala por alto y
+       el simbolo por ancho, los dos desde aqui. */
+    --nav-mark-h: 1.5rem;
+    /* Cuatro enlaces mas la marca no caben con el hueco de escritorio en un
+       movil estrecho; el `clamp` lo cede de forma continua en vez de dar un
+       salto en el breakpoint. */
+    --nav-gap: clamp(0.65rem, 3.5vw, 1.75rem);
     transition: color 0.5s var(--e), transform 0.4s var(--e);
   }
   :global(#nav.nav--hidden) {
@@ -40,24 +67,50 @@ const { initialDark = false } = Astro.props;
     max-width: var(--shell-max);
     margin: 0 auto;
     padding: 1.25rem var(--page-gutter);
+    /* `1fr auto 1fr`: las columnas laterales pesan igual, asi que la marca
+       queda centrada en la pagina aunque los dos grupos de enlaces midan
+       distinto — y aunque la propia marca cambie de ancho al rotar. */
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--nav-gap);
+  }
+  .nav-mark-link {
+    /* Alto fijo: el simbolo y la fuente no miden igual y sin esto la barra
+       daria un salto de alto en cada relevo. */
+    height: var(--nav-mark-h);
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
   }
-  /* The wordmark is a child component, so its <svg> lives outside this file's
-     scope — size it via :global() anchored to the (scoped) link. It inherits
-     the nav's currentColor, which transitions on the dark-section toggle. */
-  .nav-mark-link :global(.nav-mark) {
-    height: 1.5rem;
-    width: auto;
+  /* Los <svg> son de componentes hijos, o sea que viven fuera del scope de
+     este archivo: se dimensionan con :global() anclado al slot (que si esta
+     en scope). Heredan el currentColor del nav, que transiciona con el
+     toggle de seccion oscura. */
+  .nav-mark-slot {
     display: block;
     transition: color 0.5s var(--e);
   }
+  .nav-mark-slot[hidden] { display: none; }
+  .nav-mark-slot--word :global(svg) {
+    height: var(--nav-mark-h);
+    width: auto;
+  }
+  /* El simbolo no se escala por alto: su <svg> trae `width:100%;height:auto`
+     en linea (asi viene el vector) y el estilo en linea gana, asi que manda
+     el ancho de esta caja. Al igualarlo con `--nav-mark-h` queda un pelo mas
+     bajo que la fuente, que es la correccion optica que pide un monograma
+     casi cuadrado frente a un logotipo apaisado. */
+  .nav-mark-slot--sym {
+    width: var(--nav-mark-h);
+  }
   .nav-links {
     display: flex;
-    gap: 1.75rem;
+    gap: var(--nav-gap);
     align-items: center;
   }
+  .nav-links--left { justify-self: start; }
+  .nav-links--right { justify-self: end; }
   .nav-links a {
     opacity: 0.7;
     transition: opacity 0.4s var(--e);
@@ -69,22 +122,62 @@ const { initialDark = false } = Astro.props;
   :global(#nav.on-dark) {
     color: var(--paper);
   }
+  .nav-ig-short { display: none; }
+  /* En moviles estrechos el tracking de `.lbl` es lo primero que desborda la
+     fila: se recorta antes que el cuerpo de letra, que es el que sostiene la
+     legibilidad. */
+  @media (max-width: 479px) {
+    .nav-links { letter-spacing: 0.1em; }
+  }
+  /* Por debajo de 400px ni con el tracking recortado caben las cuatro
+     etiquetas enteras mas la marca: "Instagram" es la mas larga y la unica
+     con una abreviatura que se lee sola. */
+  @media (max-width: 399px) {
+    .nav-ig-long { display: none; }
+    .nav-ig-short { display: inline; }
+  }
+  /* El suelo de 320px (iPhone SE) todavia queda justo: la marca cede lo que
+     falta. */
+  @media (max-width: 359px) {
+    #nav { --nav-mark-h: 1.25rem; }
+  }
   @media (min-width: 768px) {
-    .nav-mark-link :global(.nav-mark) {
-      height: 1.75rem;
-    }
+    #nav { --nav-mark-h: 1.75rem; }
   }
 </style>
 
 <script>
   const nav = document.getElementById("nav")!;
+  const marks = Array.from(
+    nav.querySelectorAll<HTMLElement>("[data-nav-mark]"),
+  );
   let prev = window.scrollY;
+  let hidden = false;
+  let shown = 0;
+  let relay: number | undefined;
+
+  // El relevo ocurre con la barra ya fuera de cuadro, nunca a mitad del
+  // deslizamiento: se espera a que acabe el `transform` (0.4s). Con un
+  // temporizador y no con `transitionend` porque #nav tambien transiciona
+  // `color` y porque bajo reduced-motion el evento podria no llegar nunca.
+  const rotate = () => {
+    if (!hidden || marks.length < 2) return;
+    shown = (shown + 1) % marks.length;
+    marks.forEach((mark, i) => mark.toggleAttribute("hidden", i !== shown));
+  };
 
   window.addEventListener("scroll", () => {
     const curr = window.scrollY;
     const delta = curr - prev;
     if (Math.abs(delta) < 4) return;
-    nav.classList.toggle("nav--hidden", delta > 0 && curr > 80);
     prev = curr;
+
+    const next = delta > 0 && curr > 80;
+    if (next === hidden) return;
+    hidden = next;
+    nav.classList.toggle("nav--hidden", next);
+
+    window.clearTimeout(relay);
+    if (next) relay = window.setTimeout(rotate, 450);
   }, { passive: true });
 </script>

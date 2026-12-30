@@ -203,6 +203,12 @@ fn atomic_write_if_changed(path: &Path, bytes: &[u8]) -> Result<()> {
     result
 }
 
+/// Drop derivatives no manifest entry claims any more.
+///
+/// Only files at the root of `project-media/` are swept. The clip pipeline
+/// (`web/scripts/generate-video.mjs`) owns the `video/` subdirectory and
+/// prunes it the same way, so neither generator may recurse into the other's
+/// output.
 fn remove_stale_outputs(output_root: &Path, expected: &BTreeSet<String>) -> Result<()> {
     for entry in std::fs::read_dir(output_root)? {
         let path = entry?.path();

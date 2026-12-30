@@ -23,6 +23,8 @@ The CRM is protected by the app's own Argon2id session auth.
 Provisioned out of band (the runner user is unprivileged):
 
 - `apt install nasm` (the AVIF encoder, `ravif`, needs it at build time).
+- `apt install ffmpeg` (the clip pipeline encodes AV1 + H.264 with it at
+  build time; required only once `web/media-src/video` holds a source).
 - A `syle` system user + group; `github-runner` is added to the `syle` group.
 - `/opt/syle/{bin,admin,web,nginx}` owned `github-runner:syle` (the runner
   deploys here without sudo); `/opt/syle/media` owned `syle:syle` (the API

@@ -26,3 +26,6 @@
 
 # lanzador de dev local del API (rutas propias de cada maquina)
 /run-api.ps1
+
+# clip masters: el mezzanine versionado vive en media-src/video; el master no.
+/web/media-src/video/_masters

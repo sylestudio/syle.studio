@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import Photo from "../components/Photo.astro";
 import UploadedPicture from "../components/UploadedPicture.astro";
 import StaticPicture from "../components/StaticPicture.astro";
+import Clip from "../components/Clip.astro";
 import Mark from "../components/Mark.astro";
 import Wordmark from "../components/Wordmark.astro";
 import {
@@ -80,6 +81,17 @@ const clients = [
   { logo: "/img/Logos/CASA-NOX.svg", width: 1320, height: 1850, href: "https://plata.casanox.site", label: "Casa Nox", inv: false },
   { logo: "/img/Logos/doble-cero.svg", width: 512, height: 512, href: "https://doblecero.syle.studio", label: "Doble Cero", inv: false },
 ];
+
+// Las dos hileras del carrusel. Cada una lleva TODOS los logos, no la mitad:
+// su juego tiene que ser mas ancho que el riel o al cerrar el bucle asomaria
+// un hueco, y con medio reparto el mismo logo saldria dos veces a la vez en
+// pantalla. La de abajo va rotada por la mitad, asi que arriba y abajo siempre
+// se leen clientes distintos pese a compartir la lista. Duraciones primas
+// entre si y sentidos opuestos: las hileras no se sincronizan nunca.
+const archRows = [
+  { seconds: 47, reverse: false, cells: clients, tail: false },
+  { seconds: 67, reverse: true, cells: [...clients.slice(4), ...clients.slice(0, 4)], tail: true },
+];
 ---
 
 <Base title="Estudio creativo" bare>
@@ -102,96 +114,121 @@ const clients = [
     </div>
   </header>
 
-  <section class="bleed">
-    <figure class="bleed-sl" id="bleed-sl">
-      <div class="hero-img sl-track">
-        {slides.map((s, i) => (
-          <div
-            class={`sl-slide${i === 0 ? " is-active" : ""}`}
-            data-caption={s.caption}
-            data-ref={s.ref}
-            data-url={s.url}
-          >
-            <a href={s.url} class="sl-img-link" tabindex="-1" aria-label={s.caption}>
-              <StaticPicture src={s.img} alt={s.caption} fill />
-            </a>
-          </div>
-        ))}
-        <button class="sl-arrow sl-prev" aria-label="Anterior">←</button>
-        <button class="sl-arrow sl-next" aria-label="Siguiente">→</button>
-      </div>
-      <figcaption class="lbl muted cap">
-        <a class="sl-cap-text" href={slides[0].url}>{slides[0].caption}</a>
-        <span class="sl-status">
-          <span class="sl-counter">{`01 / ${String(slides.length).padStart(2, "0")}`}</span>
-          <button class="sl-toggle" type="button" aria-pressed="false">Pausar</button>
-        </span>
-        <span class="sl-ref-text">{slides[0].ref}</span>
-      </figcaption>
-    </figure>
-  </section>
-
-  <!-- PROYECTOS · light -->
-  <section id="proyectos" class="section">
-    <div class="sec-head">
-      <h2 class="disp sec-title" data-reveal>Nuestro Trabajo</h2>
-      <span class="lbl muted">{projects.length
-        ? `Selección — ${String(projects.length).padStart(2, "0")}`
-        : "Archivo"}</span>
-    </div>
-
-    {projects.length === 0 ? (
-      <p class="lbl muted empty">Aún no hay proyectos publicados.</p>
-    ) : (
-      <div class="grid">
-        {projects.map((p) => (
-          <a href={p.url} class="card" data-reveal>
-            <div class="card-img">
-              {p.galleryCover ? (
-                <Photo photo={p.galleryCover} />
-              ) : p.uploadedCover ? (
-                <UploadedPicture image={p.uploadedCover} alt={p.title} />
-              ) : (
-                <div class="ph" />
-              )}
+  <!-- Slider + clip: apilado adherente. El slider se clava por su base y
+       el clip sube por encima tapandolo (ver `.stack` en los estilos). -->
+  <div class="stack">
+    <section class="bleed stack-pin">
+      <figure class="bleed-sl" id="bleed-sl">
+        <div class="hero-img sl-track">
+          {slides.map((s, i) => (
+            <div
+              class={`sl-slide${i === 0 ? " is-active" : ""}`}
+              data-caption={s.caption}
+              data-ref={s.ref}
+              data-url={s.url}
+            >
+              <a href={s.url} class="sl-img-link" tabindex="-1" aria-label={s.caption}>
+                <StaticPicture src={s.img} alt={s.caption} fill />
+              </a>
             </div>
-            {p.category && <span class="lbl muted card-cat">{p.category}</span>}
-            <h3 class="disp card-title">
-              <span class="ln">{p.title}</span>
-            </h3>
-            <!-- El rect no lleva viewBox: lo dimensiona el script en pixeles
-                 reales para que el guion mida igual en los cuatro lados. -->
-            <span class="card-frame" aria-hidden="true">
-              <svg><rect /></svg>
-            </span>
-          </a>
-        ))}
-      </div>
-    )}
-  </section>
-
-  <!-- contraste tonal · dark -->
-  <section class="section dark">
-    <div class="sec-mark" aria-hidden="true"><Wordmark /></div>
-    <div class="proc">
-      <div class="proc-copy" data-scroll-text>
-        <div class="lbl dim">Más sobre Syle Studio</div>
-        <h2 class="disp proc-h">Syle Studio</h2>
-        <p class="proc-p">
-          Somos un estudio comprometido con los trabajos e
-          ideas que desarrollamos; un poco de nuestro trabajo
-          se ve reflejado en nuestra historia.
-        </p>
-      </div>
-      <figure class="proc-fig" data-reveal>
-        <StaticPicture
-          src="/img/about-manifiesto-2.webp"
-          alt=""
-          sizes="(min-width: 900px) 55vw, 100vw"
-        />
+          ))}
+          <button class="sl-arrow sl-prev" aria-label="Anterior">←</button>
+          <button class="sl-arrow sl-next" aria-label="Siguiente">→</button>
+        </div>
+        <figcaption class="lbl muted cap">
+          <a class="sl-cap-text" href={slides[0].url}>{slides[0].caption}</a>
+          <span class="sl-status">
+            <span class="sl-counter">{`01 / ${String(slides.length).padStart(2, "0")}`}</span>
+            <button class="sl-toggle" type="button" aria-pressed="false">Pausar</button>
+          </span>
+          <span class="sl-ref-text">{slides[0].ref}</span>
+        </figcaption>
       </figure>
-    </div>
-  </section>
+    </section>
+
+    <!-- lo nuevo · clip a sangre -->
+    <section class="nuevo stack-over" aria-labelledby="nuevo-h">
+      <div class="nuevo-stage">
+        <Clip
+          src="/video/ten_son.mp4"
+          poster="/img/clips/ten-son.jpg"
+          label="Avance de la nueva colección de Syle Studio"
+          fill
+        />
+        <div class="nuevo-over">
+          <h2 id="nuevo-h" class="disp nuevo-h">Lo nuevo de Syle Studio</h2>
+          <a class="nuevo-cta lbl ln" href="/proyectos/tensonparati/" data-clip-hold>
+            Visita la nueva colección
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- PROYECTOS · light. Mismo apilado adherente: la ultima pantalla del grid
+       queda clavada y la zona oscura sube por encima. -->
+  <div class="stack">
+    <section id="proyectos" class="section stack-pin">
+      <div class="sec-head">
+        <h2 class="disp sec-title" data-reveal>Nuestro Trabajo</h2>
+        <span class="lbl muted">{projects.length
+          ? `Selección — ${String(projects.length).padStart(2, "0")}`
+          : "Archivo"}</span>
+      </div>
+
+      {projects.length === 0 ? (
+        <p class="lbl muted empty">Aún no hay proyectos publicados.</p>
+      ) : (
+        <div class="grid">
+          {projects.map((p) => (
+            <a href={p.url} class="card" data-reveal>
+              <div class="card-img">
+                {p.galleryCover ? (
+                  <Photo photo={p.galleryCover} />
+                ) : p.uploadedCover ? (
+                  <UploadedPicture image={p.uploadedCover} alt={p.title} />
+                ) : (
+                  <div class="ph" />
+                )}
+              </div>
+              {p.category && <span class="lbl muted card-cat">{p.category}</span>}
+              <h3 class="disp card-title">
+                <span class="ln">{p.title}</span>
+              </h3>
+              <!-- El rect no lleva viewBox: lo dimensiona el script en pixeles
+                   reales para que el guion mida igual en los cuatro lados. -->
+              <span class="card-frame" aria-hidden="true">
+                <svg><rect /></svg>
+              </span>
+            </a>
+          ))}
+        </div>
+      )}
+    </section>
+
+    <!-- contraste tonal · dark -->
+    <section class="section dark stack-over">
+      <div class="sec-mark" aria-hidden="true"><Wordmark /></div>
+      <div class="proc">
+        <div class="proc-copy" data-scroll-text>
+          <div class="lbl dim">Más sobre Syle Studio</div>
+          <h2 class="disp proc-h">Syle Studio</h2>
+          <p class="proc-p">
+            Somos un estudio comprometido con los trabajos e
+            ideas que desarrollamos; un poco de nuestro trabajo
+            se ve reflejado en nuestra historia.
+          </p>
+        </div>
+        <figure class="proc-fig" data-reveal>
+          <StaticPicture
+            src="/img/about-manifiesto-2.webp"
+            alt=""
+            sizes="(min-width: 900px) 55vw, 100vw"
+          />
+        </figure>
+      </div>
+    </section>
+  </div>
 
   <!-- firma · archivo de lettering -->
   <section class="section" data-scroll-text>
@@ -202,17 +239,42 @@ const clients = [
     <p class="arch-note">
       Desarrollos de algunos proyectos con gente independiente y artistas emergentes <span class="faint"></span>
     </p>
-    <!-- el grid de logos queda fuera del troceo por palabras: sus celdas son
-         layout (aspect-ratio + posicionado absoluto de la etiqueta) y partirlas
+    <!-- Carrusel infinito en dos hileras. Cada pista lleva su juego de logos
+         DOS veces y recorre exactamente media pista: al cerrar el ciclo la
+         segunda copia cae donde arrancó la primera, así que la costura no se
+         ve. La copia es decorativa (aria-hidden + tabindex -1) para no
+         duplicar los enlaces ante un lector de pantalla ni en el recorrido por
+         teclado. Queda fuera del troceo por palabras: sus celdas son layout
+         (aspect-ratio + posicionado absoluto de la etiqueta) y partirlas
          rompería el responsive. Conserva su reveal normal. -->
-    <div class="arch-grid" data-reveal data-no-split>
-      {clients.map((c) => (
-        <a href={c.href} class={`arch-cell${c.inv ? " inv" : ""}`} target="_blank" rel="noopener noreferrer">
-          <img src={c.logo} alt="" class="arch-logo" width={c.width} height={c.height} loading="lazy" decoding="async" />
-          <span class="arch-label lbl">{c.label}</span>
-        </a>
+    <div class="arch-rail" data-reveal data-no-split>
+      {archRows.map((row) => (
+        <div class="arch-row">
+          <div
+            class="arch-track"
+            style={`--roll:${row.seconds}s`}
+            data-reverse={row.reverse ? "" : undefined}
+          >
+            {[0, 1].map((copy) => (
+              <div class="arch-set" aria-hidden={copy === 1 ? "true" : undefined}>
+                {row.cells.map((c) => (
+                  <a
+                    href={c.href}
+                    class={`arch-cell${c.inv ? " inv" : ""}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabindex={copy === 1 ? -1 : undefined}
+                  >
+                    <img src={c.logo} alt="" class="arch-logo" width={c.width} height={c.height} loading="lazy" decoding="async" />
+                    <span class="arch-label lbl">{c.label}</span>
+                  </a>
+                ))}
+                {row.tail && <div class="arch-cell next"><span class="lbl faint">Próximo</span></div>}
+              </div>
+            ))}
+          </div>
+        </div>
       ))}
-      <div class="arch-cell next"><span class="lbl faint">Próximo</span></div>
     </div>
   </section>
 
@@ -334,8 +396,137 @@ const clients = [
     color: rgba(22, 20, 15, 0.65);
   }
 
+  /* APILADO ADHERENTE
+     Dentro de un `.stack` la capa `.stack-pin` se congela y la siguiente
+     (`.stack-over`) sube por encima hasta taparla.
+
+     El desplazamiento depende del alto de la capa y por eso llega en una
+     custom property (la calcula el script del final):
+       · capa que cabe en pantalla  -> `top: 0`, se clava entera;
+       · capa mas alta que el viewport (el grid de proyectos) -> un `top`
+         NEGATIVO, `100svh - alto`, que la deja recorrer su scroll completo y
+         solo congela su ultima pantalla, que es justo la que recibe el solape.
+     Con `bottom:0` no sirve: ancla al reves —sujeta al subir, no al bajar— y
+     ademas la primera capa de un `.stack` no tiene hacia donde desplazarse.
+
+     Sin JS la propiedad no existe, `top` cae a `auto` y una capa adherente sin
+     anclas no se clava: las dos secciones vuelven a leerse una tras otra, en
+     orden, sin perder nada. */
+  .stack { position: relative; }
+  .stack-pin { position: sticky; top: var(--pin-top); z-index: 0; }
+  .stack-over { position: relative; z-index: 1; }
+
   .bleed { padding: 0 0 7rem; }
   .bleed figure { overflow: hidden; }
+  /* Como capa clavada el slider mide una pantalla justa, y asi el encuadre que
+     se congela es exactamente el viewport. Esa pantalla se reparte entre el
+     hueco de la barra, la figura y un COLCHON blanco al pie: el colchon es lo
+     primero que se come el clip al montarse, de modo que la foto y su pie
+     siguen leyendose durante casi todo el solape en vez de desaparecer en
+     cuanto el clip asoma por abajo. El fondo va explicito porque esta capa
+     tapa: detras de ella pasa el hero. */
+  .bleed.stack-pin {
+    /* Mide una pantalla por construccion, asi que su desplazamiento se sabe
+       sin medir nada: queda clavada aunque el script no llegue. */
+    --pin-top: 0px;
+    /* Hueco para la barra. Clavado a ras del borde, el logotipo de la nav
+       caeria sobre la foto, y ahi no re-tona: solo lo hace sobre las
+       secciones oscuras. */
+    --bleed-head: 4.5rem;
+    /* Es lo UNICO que sostiene al pie durante el solape: el clip lo come a
+       razon de un pixel por pixel de scroll, asi que su medida es literalmente
+       cuanto aguanta visible. Se le da cuerpo sin ahogar la foto. */
+    --bleed-base: clamp(6rem, 18vh, 12rem);
+    min-height: 100svh;
+    padding: var(--bleed-head) 0 var(--bleed-base);
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+  }
+  /* La figura absorbe el sobrante, y la foto dentro de ella: asi el pie nunca
+     se sale del encuadre por alto que sea el viewport y el colchon conserva
+     su medida exacta. `min-height: 0` porque un item flex no baja del tamano
+     de su contenido sin permiso, y la foto tiene alto propio. */
+  .bleed.stack-pin > .bleed-sl {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .bleed.stack-pin .hero-img {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+
+  /* Lo nuevo: el clip ocupa la pantalla completa y el titulo se funde con el
+     metraje en multiply, sin ningun velo de por medio. `svh` y no `vh` porque
+     en moviles la barra de direcciones encoge el viewport al hacer scroll y
+     con `vh` la seccion daria un salto de alto. */
+  /* Sin relleno arriba a proposito: la capa que tapa oculta por igual sea
+     papel o metraje, asi que un relleno superior no retrasaria la perdida del
+     pie —solo cambiaria quien lo tapa— y de paso se comeria la foto con una
+     sabana blanca antes de que llegue el clip. El borde oscuro entra directo
+     contra el colchon, que es lo que se lee. */
+  .nuevo { padding: 0 0 7rem; }
+  /* El fondo es obligatorio en la capa que tapa: su relleno inferior es aire
+     transparente y detras sigue el slider clavado, que se asomaria por
+     debajo del clip al cerrar el solape. */
+  .nuevo.stack-over { background: var(--paper); }
+  .nuevo-stage {
+    position: relative;
+    isolation: isolate;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--ink);
+  }
+  .nuevo-over {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: clamp(1.5rem, 4vw, 3rem) var(--page-gutter);
+    /* deja pasar el puntero al video (y a sus controles con movimiento
+       reducido); solo la llamada a la accion vuelve a capturarlo. */
+    pointer-events: none;
+  }
+  .nuevo-h {
+    /* `balance` reparte el titulo en dos lineas parejas ("Lo nuevo de" /
+       "Syle Studio") en vez de dejar "Studio" solo; el max-width es el
+       respaldo para los navegadores que aun no lo soportan. */
+    max-width: 16ch;
+    text-wrap: balance;
+    font-size: var(--type-section);
+    color: var(--ink);
+    mix-blend-mode: multiply;
+  }
+  /* El `space-between` del overlay la deja abajo a la izquierda sin posicionar
+     nada: el titulo abre la columna y la llamada a la accion la cierra, ambos
+     a plomo con el gutter de la pagina. En blanco de papel, no #fff puro: es
+     el mismo blanco que usan las secciones oscuras del sitio. */
+  .nuevo-cta {
+    pointer-events: auto;
+    font-size: var(--type-caption);
+    color: var(--paper);
+  }
+  /* El recuadro va en un pseudo y no en un `border`: asi la caja del enlace no
+     crece y el subrayado de `.ln` sigue cayendo bajo el texto en vez de sobre
+     el trazo. Hairline de 1px, el mismo que enmarca las tarjetas. El lado
+     derecho se mete 0.22em porque el `letter-spacing` de `.lbl` deja ese hueco
+     tras la ultima letra y, sin corregirlo, el marco respiraria de mas por la
+     derecha. */
+  .nuevo-cta::before {
+    content: "";
+    position: absolute;
+    inset: -0.6em calc(-1.25em + 0.22em) -0.6em -1.25em;
+    border: 1px solid currentColor;
+    pointer-events: none;
+  }
+  /* El anillo de foco se dibuja a 4px de la caja del texto, o sea por dentro
+     del marco; se aparta para que no queden dos rectangulos pegados. */
+  .nuevo-cta:focus-visible { outline-offset: calc(0.6em + 4px); }
   .cap {
     width: 100%;
     max-width: var(--shell-max);
@@ -543,14 +734,48 @@ const clients = [
     color: rgba(22, 20, 15, 0.68);
     margin-bottom: 4rem;
   }
-  .arch-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1px;
-    background: rgba(22, 20, 15, 0.15);
+  /* Riel del carrusel: dos hileras, cada una con su pista. El corte en los
+     extremos es a hueso, sin desvanecido: las celdas entran y salen contra el
+     filo del riel igual que las tarjetas de proyecto contra el margen.
+     `overflow:hidden` va en la hilera, no en el riel, y aqui no molesta al
+     apilado adherente: no es ancestro de ninguna capa `.stack-pin`. */
+  .arch-rail {
+    position: relative;
+    border-block: 1px solid rgba(22, 20, 15, 0.15);
+    --arch-cell: clamp(10rem, 34vw, 15rem);
   }
+  .arch-row { overflow: hidden; }
+  .arch-row + .arch-row { border-top: 1px solid rgba(22, 20, 15, 0.15); }
+  /* `translateX(-50%)` = el ancho de una copia exacta, porque la pista son dos
+     juegos identicos y nada mas (ni gap entre ellos: la retícula la dibuja el
+     borde derecho de cada celda, que viaja dentro de la copia). Por eso el
+     bucle no tiene costura ni deriva. La duracion la pone cada hilera en
+     `--roll`; la de abajo ademas corre al reves. */
+  .arch-track {
+    display: flex;
+    width: max-content;
+    animation: arch-roll var(--roll, 47s) linear infinite;
+    will-change: transform;
+  }
+  /* La de abajo corre al reves y arranca desfasada media celda: sin el desfase
+     las dos pistas comparten columnas en el primer fotograma y el conjunto se
+     lee como una retícula partida en vez de como dos hileras sueltas. El
+     margen negativo no toca el bucle —la pista sigue midiendo dos juegos y
+     recorriendo medio— y es exacto, no depende de la duracion. */
+  .arch-track[data-reverse] {
+    animation-direction: reverse;
+    margin-left: calc(var(--arch-cell) / -2);
+  }
+  .arch-set { display: flex; }
+  @keyframes arch-roll {
+    to { transform: translateX(-50%); }
+  }
+
   .arch-cell {
     aspect-ratio: 1;
+    width: var(--arch-cell);
+    flex: 0 0 auto;
+    border-right: 1px solid rgba(22, 20, 15, 0.15);
     background: var(--paper);
     padding: 1.5rem;
     display: flex;
@@ -561,10 +786,6 @@ const clients = [
     overflow: hidden;
   }
   .arch-cell.inv { background: var(--dark); }
-  .arch-cell.next {
-    grid-column: span 2;
-    aspect-ratio: 2 / 1;
-  }
   .arch-logo {
     width: 65%;
     height: auto;
@@ -585,6 +806,17 @@ const clients = [
     letter-spacing: 0.04em;
   }
   .arch-cell.inv .arch-label { color: rgba(244, 241, 234, 0.72); }
+  /* Este bloque tiene que ir DESPUES de las reglas del riel: comparte
+     especificidad con ellas, asi que solo gana por orden en la hoja. Sin
+     marquesina cada hilera se recorre a mano, y entonces la copia decorativa
+     sobra —duplicaria los logos dentro del scroll— y el desfase de media celda
+     tambien, que ahi solo descuadraria el arranque. */
+  @media (prefers-reduced-motion: reduce) {
+    .arch-track,
+    .arch-track[data-reverse] { animation: none; margin-left: 0; }
+    .arch-row { overflow-x: auto; }
+    .arch-set[aria-hidden="true"] { display: none; }
+  }
 
   /* closing */
   .close { min-height: 70dvh; display: flex; align-items: center; }
@@ -650,7 +882,6 @@ const clients = [
 
     .proc { grid-template-columns: 5fr 7fr; align-items: center; }
     .proc-fig :global(img) { height: 68vh; }
-    .arch-grid { grid-template-columns: repeat(4, 1fr); }
 
     .close-in {
       grid-template-columns: 7fr 4fr;
@@ -664,6 +895,113 @@ const clients = [
 <script>
   // Usado tambien mas abajo por las marcas de linea y la reescritura del hero.
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Lo nuevo: el clip se detiene mientras el puntero esta sobre la llamada a la
+  // accion y se reanuda al salir, de modo que el subrayado se lee sobre una
+  // imagen quieta. Se filtra por `pointerType` por la misma razon que el
+  // carrusel: los navegadores moviles emiten un pointerenter de compatibilidad
+  // tras un toque que nunca va seguido de pointerleave, y el clip se quedaria
+  // congelado para siempre. Con movimiento reducido no se toca: ahi el clip
+  // nunca arranca solo y lleva controles propios.
+  const clipHold = document.querySelector<HTMLElement>("[data-clip-hold]");
+  const heldClip = document.querySelector<HTMLVideoElement>(".nuevo-stage video");
+  if (clipHold && heldClip && !reduce) {
+    const hold = () => heldClip.pause();
+    const release = () => void heldClip.play().catch(() => {});
+    clipHold.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hold(); });
+    clipHold.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") release(); });
+    clipHold.addEventListener("focus", hold);
+    clipHold.addEventListener("blur", release);
+  }
+
+  // Apilado adherente: a cada capa `.stack-pin` se le calcula su desplazamiento
+  // a partir de su propio alto. Las que caben en pantalla se clavan en `top: 0`;
+  // las mas altas reciben un valor negativo (`100svh - alto`) para que recorran
+  // su scroll entero y solo se congele su ultima pantalla. Ver `.stack` en los
+  // estilos: sin esto el `top` queda en `auto` y las secciones no se apilan.
+  const pins = document.querySelectorAll<HTMLElement>(".stack-pin");
+  if (pins.length) {
+    const setPin = (pin: HTMLElement, height: number) =>
+      pin.style.setProperty("--pin-top", `${Math.min(0, innerHeight - height)}px`);
+    const fitAll = () => pins.forEach((pin) => setPin(pin, pin.offsetHeight));
+
+    fitAll();
+    // El alto del viewport entra en la cuenta, asi que un resize vertical
+    // tambien obliga a recalcular aunque ninguna capa cambie de alto.
+    addEventListener("resize", fitAll);
+    // Las capas crecen cuando entran las fuentes o las imagenes del grid.
+    const pinRo = new ResizeObserver((entries) => {
+      entries.forEach((entry) => {
+        const target = entry.target as HTMLElement;
+        // `borderBoxSize` evita volver a medir el layout dentro del callback.
+        setPin(target, entry.borderBoxSize?.[0]?.blockSize ?? target.offsetHeight);
+      });
+    });
+    pins.forEach((pin) => pinRo.observe(pin));
+  }
+
+  // Carrusel de logos: las dos hileras ruedan mientras la pagina se mueve y se
+  // frenan cuando el visitante se queda en la seccion —o cuando apunta a una
+  // celda, porque el hover apaga el logo para dejar leer la etiqueta y con la
+  // pista en marcha no da tiempo ni a leerla ni a apuntar al enlace.
+  //
+  // El freno no es seco: se baja el `playbackRate` de la animacion con una
+  // rampa, igual que las marcas de linea interpolan su velocidad. Por eso la
+  // pausa NO vive en CSS (`animation-play-state` solo conoce dos estados) y el
+  // hover tampoco: un corte duro al lado de un frenado suave se nota.
+  const archRail = document.querySelector<HTMLElement>(".arch-rail");
+  if (archRail && !reduce) {
+    // Cuanto sigue rodando tras el ultimo scroll. Lo bastante largo para que
+    // al llegar a la seccion siempre se vea un tramo de movimiento antes de
+    // que se asiente, y lo bastante corto para que pararse signifique parar.
+    const DWELL_MS = 1600;
+    let rollUntil = 0;
+    let onScreen = false;
+    let held = false;
+    let rate = 1;
+    let raf = 0;
+    // `getAnimations` se resuelve tarde: al arrancar el script el estilo puede
+    // no estar resuelto todavia y la lista saldria vacia.
+    let anims: Animation[] | null = null;
+
+    const rolling = () => onScreen && !held && performance.now() < rollUntil;
+
+    const tick = () => {
+      raf = 0;
+      anims ??= [...archRail.querySelectorAll<HTMLElement>(".arch-track")]
+        .flatMap((track) => track.getAnimations?.() ?? []);
+
+      const want = rolling() ? 1 : 0;
+      rate += (want - rate) * 0.06;
+      if (Math.abs(want - rate) < 0.004) rate = want;
+      anims.forEach((anim) => { anim.playbackRate = rate; });
+
+      // Mientras rueda hay que seguir mirando el reloj para pillar el momento
+      // en que vence la quietud; una vez parado, el bucle se aparca.
+      if (rate !== want || want === 1) raf = requestAnimationFrame(tick);
+    };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const push = () => { rollUntil = performance.now() + DWELL_MS; wake(); };
+
+    addEventListener("scroll", push, { passive: true });
+    // Entrar en pantalla cuenta como movimiento: la hilera arranca sola aunque
+    // el visitante llegue por un ancla y no vuelva a tocar la rueda.
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      onScreen ? push() : wake();
+    }).observe(archRail);
+
+    // Mismo filtro por `pointerType` que el resto de la pagina: los navegadores
+    // moviles emiten un pointerenter de compatibilidad tras un toque que nunca
+    // va seguido de pointerleave, y la pista se quedaria parada para siempre.
+    const hold = (value: boolean) => { held = value; wake(); };
+    archRail.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hold(true); });
+    archRail.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hold(false); });
+    archRail.addEventListener("focusin", () => hold(true));
+    archRail.addEventListener("focusout", (event) => {
+      if (!archRail.contains(event.relatedTarget as Node | null)) hold(false);
+    });
+  }
 
   // Bleed slider
   const bleedSl = document.getElementById("bleed-sl");
@@ -701,11 +1039,12 @@ const clients = [
       if (Math.abs(dx) > 40) { goTo(cur + (dx < 0 ? 1 : -1)); restart(); }
     });
 
-    // Autoplay: pausa por interaccion, foco, pestana oculta, salida de viewport
-    // o eleccion explicita del usuario. Cada reanudacion empieza un periodo
-    // completo para que nunca cambie una imagen inmediatamente tras interactuar.
+    // Autoplay: pausa por foco de teclado, hover sobre los controles, pestana
+    // oculta, salida de viewport o eleccion explicita del usuario. Cada
+    // reanudacion empieza un periodo completo para que nunca cambie una imagen
+    // inmediatamente tras interactuar.
     if (total > 1 && !reduce) {
-      const AUTOPLAY_MS = 5500;
+      const AUTOPLAY_MS = 2500;
       let timer: ReturnType<typeof setInterval> | undefined;
       let onScreen = true;
       let userPaused = false;
@@ -729,14 +1068,30 @@ const clients = [
       }
       restart = () => { stop(); sync(); };
 
-      bleedSl.addEventListener("mouseenter", () => setReason("hover", true));
-      bleedSl.addEventListener("mouseleave", () => setReason("hover", false));
-      bleedSl.addEventListener("focusin", () => setReason("focus", true));
+      // El hover solo pausa sobre los controles (flechas y pie), NO sobre la
+      // foto: la diapositiva ocupa el ancho completo y casi siempre tiene el
+      // puntero encima, asi que pausar ahi dejaba el carrusel parado de forma
+      // permanente en escritorio. Se filtra por `pointerType` porque los
+      // navegadores moviles emiten un mouseenter de compatibilidad tras un
+      // toque que nunca va seguido de mouseleave: el carrusel se congelaba
+      // para siempre al tocarlo.
+      bleedSl.querySelectorAll<HTMLElement>(".sl-arrow, .cap").forEach((zone) => {
+        zone.addEventListener("pointerenter", (e) => {
+          if (e.pointerType === "mouse") setReason("hover", true);
+        });
+        zone.addEventListener("pointerleave", (e) => {
+          if (e.pointerType === "mouse") setReason("hover", false);
+        });
+      });
+      // Solo pausa el foco de teclado: al pulsar una flecha con el raton el
+      // boton se queda enfocado, y con `focusin` a secas el autoplay no volvia
+      // a arrancar nunca despues del primer clic.
+      bleedSl.addEventListener("focusin", (event) => {
+        if ((event.target as HTMLElement).matches(":focus-visible")) setReason("focus", true);
+      });
       bleedSl.addEventListener("focusout", (event) => {
         if (!bleedSl.contains(event.relatedTarget as Node | null)) setReason("focus", false);
       });
-      bleedSl.addEventListener("touchstart", () => setReason("touch", true), { passive: true });
-      bleedSl.addEventListener("touchend", () => setReason("touch", false), { passive: true });
       document.addEventListener("visibilitychange", sync);
 
       toggleEl?.addEventListener("click", () => {

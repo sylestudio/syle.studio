@@ -133,7 +133,7 @@ const { title, description, image } = Astro.props;
   const dialog = document.getElementById("lightbox");
   const closeButton = dialog?.querySelector<HTMLButtonElement>(".lightbox-close");
   const zoomables = document.querySelectorAll<HTMLImageElement>(
-    ".diptych img, .triple img, .gallery img",
+    ".diptych img, .triple img, .wide img, .gallery img",
   );
   let opener: HTMLElement | null = null;
 

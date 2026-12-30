@@ -1,0 +1,187 @@
+{
+  "/video/ten-son/son_3.mp4": {
+    "pipelineVersion": 1,
+    "sourceSha256": "f42ed87a2d25e151929a74ae8f7c08d784192a55768e1a3a92e48756a8319ba4",
+    "width": 1920,
+    "height": 1080,
+    "durationMs": 2167,
+    "variants": [
+      {
+        "format": "webm",
+        "mime": "video/webm; codecs=\"av01.0.08M.08\"",
+        "width": 960,
+        "height": 540,
+        "path": "/project-media/video/27ad883931d1b800cce8825c341d0861d9e0bce72d06318cca314f7977c97a40.webm"
+      },
+      {
+        "format": "webm",
+        "mime": "video/webm; codecs=\"av01.0.08M.08\"",
+        "width": 1600,
+        "height": 900,
+        "path": "/project-media/video/7beb377b11d7c12df67e609ff90c0cd5532845c1996402c33087318fe158ffc9.webm"
+      },
+      {
+        "format": "mp4",
+        "mime": "video/mp4; codecs=\"avc1.640028\"",
+        "width": 960,
+        "height": 540,
+        "path": "/project-media/video/372f99831c66e3925c36091dc595143103d48643cca07d197b77b2d1044e4691.mp4"
+      },
+      {
+        "format": "mp4",
+        "mime": "video/mp4; codecs=\"avc1.640028\"",
+        "width": 1600,
+        "height": 900,
+        "path": "/project-media/video/508b78a52e629eae64d16b19c8b59d0320f4c66c6f376000868f5afd0f91ca1b.mp4"
+      }
+    ]
+  },
+  "/video/ten-son/son_4.mp4": {
+    "pipelineVersion": 1,
+    "sourceSha256": "89c466f4f60e085a30db413537d53ed80145a00b50cf4c51a3d34f566b818ecd",
+    "width": 1920,
+    "height": 1080,
+    "durationMs": 1500,
+    "variants": [
+      {
+        "format": "webm",
+        "mime": "video/webm; codecs=\"av01.0.08M.08\"",
+        "width": 960,
+        "height": 540,
+        "path": "/project-media/video/8474c77b05a107566277b835a08cca67ef805e5e12ed692d287d9e10fcf2d766.webm"
+      },
+      {
+        "format": "webm",
+        "mime": "video/webm; codecs=\"av01.0.08M.08\"",
+        "width": 1600,
+        "height": 900,
+        "path": "/project-media/video/966888f547e0e75085f636cc143001bedb25552098799f32cce7ad4048b422a7.webm"
+      },
+      {
+        "format": "mp4",
+        "mime": "video/mp4; codecs=\"avc1.640028\"",
+        "width": 960,
+        "height": 540,
+        "path": "/project-media/video/6d9e936724cf3e08561a59df80ea3ccfe264cc79e55f9f7d7b8045a3f1a55346.mp4"
+      },
+      {
+        "format": "mp4",
+        "mime": "video/mp4; codecs=\"avc1.640028\"",
+        "width": 1600,
+        "height": 900,
+        "path": "/project-media/video/f6e4a1242c42aea966bc63f7156b1c7c3a25dfc22b705f5dce534c2ca123b76f.mp4"
+      }
+    ]
+  },
+  "/video/ten-son/son_5.mp4": {
+    "pipelineVersion": 1,
+    "sourceSha256": "9c4c9b01d9489a3d82fcd3fe717b75ff1a4bede8fc6dd8841d33090b4fc08c98",
+    "width": 1920,
+    "height": 1080,
+    "durationMs": 3917,
+    "variants": [
+      {
+        "format": "webm",
+        "mime": "video/webm; codecs=\"av01.0.08M.08\"",
+        "width": 960,
+        "height": 540,
+        "path": "/project-media/video/f2003bc7d47f15c86f83955fe5f0816c8294671a1f67ce3db76df4a3ff67db4d.webm"
+      },
+      {
+        "format": "webm",
+        "mime": "video/webm; codecs=\"av01.0.08M.08\"",
+        "width": 1600,
+        "height": 900,
+        "path": "/project-media/video/b2766f96f8ed3df4b09712cb32175550f916c6cb3b914c779f08c5f784cd6b4a.webm"
+      },
+      {
+        "format": "mp4",
+        "mime": "video/mp4; codecs=\"avc1.640028\"",
+        "width": 960,
+        "height": 540,
+        "path": "/project-media/video/fd05d0d62753717ffcd4e0966a417c73c65e8cac2aefe3ada57d272c153339ec.mp4"
+      },
+      {
+        "format": "mp4",
+        "mime": "video/mp4; codecs=\"avc1.640028\"",
+        "width": 1600,
+        "height": 900,
+        "path": "/project-media/video/be5f3aae7a9804e2d0e3141539968f722672532be086e953576d460abb59e306.mp4"
+      }
+    ]
+  },
+  "/video/ten-son/son_6.mp4": {
+    "pipelineVersion": 1,
+    "sourceSha256": "b24f4d80a5b597c007d4cae8f23953647d21466cc523603a25590676965952be",
+    "width": 1920,
+    "height": 1080,
+    "durationMs": 3542,
+    "variants": [
+      {
+        "format": "webm",
+        "mime": "video/webm; codecs=\"av01.0.08M.08\"",
+        "width": 960,
+        "height": 540,
+        "path": "/project-media/video/c2c1216b7492ec9245267c4e961fea0bb23885e535d19392c99de41fa1e01ddd.webm"
+      },
+      {
+        "format": "webm",
+        "mime": "video/webm; codecs=\"av01.0.08M.08\"",
+        "width": 1600,
+        "height": 900,
+        "path": "/project-media/video/72675dc51501a99dc2297b92c3a89fda4d1cfa47e64fb3cf31b7d42e2cfcd58f.webm"
+      },
+      {
+        "format": "mp4",
+        "mime": "video/mp4; codecs=\"avc1.640028\"",
+        "width": 960,
+        "height": 540,
+        "path": "/project-media/video/e3a545b721fa26754d9825d1a8df6e3401d4f6f646cca8c02eb4c3cb26a78c9d.mp4"
+      },
+      {
+        "format": "mp4",
+        "mime": "video/mp4; codecs=\"avc1.640028\"",
+        "width": 1600,
+        "height": 900,
+        "path": "/project-media/video/f51e102620504a7ea9b52736b04176ab737ec9ae0b5bdacc657ba01b2f0a3f17.mp4"
+      }
+    ]
+  },
+  "/video/ten_son.mp4": {
+    "pipelineVersion": 1,
+    "sourceSha256": "db06c7391d1bf1b1308a843656954fb9076dc7582114c8bc89d24ba0359a382e",
+    "width": 1920,
+    "height": 1080,
+    "durationMs": 17583,
+    "variants": [
+      {
+        "format": "webm",
+        "mime": "video/webm; codecs=\"av01.0.08M.08\"",
+        "width": 960,
+        "height": 540,
+        "path": "/project-media/video/3f6497cce870fa005aab3800427a8c79ac2502a3b69cb128acae91641e8bdb0f.webm"
+      },
+      {
+        "format": "webm",
+        "mime": "video/webm; codecs=\"av01.0.08M.08\"",
+        "width": 1600,
+        "height": 900,
+        "path": "/project-media/video/f9caeeb281ce2f192a16debb4993124d336b40a21b4f9bc7d0e04ea234f8a6d8.webm"
+      },
+      {
+        "format": "mp4",
+        "mime": "video/mp4; codecs=\"avc1.640028\"",
+        "width": 960,
+        "height": 540,
+        "path": "/project-media/video/779868e5c732859808f5c8faa7583539e0c4164972fae59271eb6df87d6af175.mp4"
+      },
+      {
+        "format": "mp4",
+        "mime": "video/mp4; codecs=\"avc1.640028\"",
+        "width": 1600,
+        "height": 900,
+        "path": "/project-media/video/045bb3d6dc958997a90baa5c8f0cc0bbe6d9ac344fafaa16665da973508e8b42.mp4"
+      }
+    ]
+  }
+}
